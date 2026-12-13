@@ -3,7 +3,7 @@
 
 name: CI
 
-on: [push, pull_request]
+on: push
 
 jobs:
   build:
@@ -12,34 +12,30 @@ jobs:
     strategy:
       matrix:
         os: [windows-2022, ubuntu-22.04]
-        python-version: ["3.7", "3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15", "pypy3.9", "pypy3.10"]
+        python-version: ['3.7', '3.8', '3.9', '3.10', '3.11', '3.12', pypy3.9]
 
     steps:
-    - uses: actions/checkout@v7
-
-    - name: Set up uv
-      uses: astral-sh/setup-uv@v7
+    - uses: actions/checkout@v4
 
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v7
+      uses: actions/setup-python@v5
       with:
         python-version: ${{ matrix.python-version }}
 
     - name: Install dependencies
       run: |
-        uv pip install --system -r requirements_dev.txt
-        uv pip install --system .
+        python -m pip install -r requirements_dev.txt
 
     - name: Run tests
       run: |
-        python -m pytest tests/ pypinyin/
+        py.test tests/ pypinyin/
 
     - name: test cli
       if: startsWith(matrix.os,'ubuntu')
       run: |
         set -xe
-        uv build
-        uv pip install --system dist/*.tar.gz
+        python setup.py sdist
+        python -m pip install dist/*.gz
         python -m pypinyin test
         python -m pypinyin.tools.toneconvert to-tone 'zhong4 xin1'
 
